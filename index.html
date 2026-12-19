@@ -146,14 +146,20 @@
             color: #000;
             box-shadow: 0 0 20px rgba(0, 128, 255, 0.5);
         }
-        .sns-links, .project-grid {
+        .project-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: 30px;
             padding: 20px 0;
         }
+        .sns-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            padding: 20px 0;
+        }
         @media (max-width: 768px) {
-            .sns-links, .project-grid {
+            .project-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -168,20 +174,31 @@
             display: block;
             position: relative;
         }
-        .sns-card:hover, .project-card:hover {
+        .sns-card:hover, .sns-card:focus-visible, .project-card:hover, .project-card:focus-within {
             transform: translateY(-5px);
             border-color: var(--accent-blue);
             border-left-color: var(--accent-blue);
             box-shadow: 0 5px 15px rgba(0, 128, 255, 0.2);
         }
-        .sns-card .icon {
-            font-size: 2.5em;
-            margin-bottom: 15px;
-            color: var(--accent-green);
-            transition: color 0.3s;
+        .sns-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 20px;
         }
-        .sns-card:hover .icon {
-            color: var(--accent-blue);
+        .sns-card .icon {
+            font-size: 1.8em;
+            width: 1.2em;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .sns-card h3 {
+            font-size: 1.15em;
+            margin: 0;
+        }
+        .sns-card p {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85em;
         }
         .sns-card h3, .project-card h3 {
             margin: 0 0 10px;
@@ -203,6 +220,35 @@
             text-transform: uppercase;
             letter-spacing: 3px;
             margin-bottom: 40px;
+        }
+        .project-card h3 a {
+            color: #fff;
+        }
+        .project-card h3 a:hover {
+            color: var(--accent-green);
+        }
+        .project-meta {
+            margin-top: 15px !important;
+        }
+        .project-card {
+            display: flex;
+            flex-direction: column;
+        }
+        .project-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: auto;
+            padding-top: 20px;
+        }
+        .project-links a {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85em;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+        }
+        .project-links a:hover, .project-links a:focus-visible {
+            border-color: var(--accent-green);
         }
         .project-card ul {
             list-style-type: none;
@@ -234,11 +280,43 @@
             font-style: normal;
         }
         #openpgp {
+            background: transparent;
+            border: none;
+            color: inherit;
+            font: inherit;
+            font-family: 'Fira Code', monospace;
             cursor: pointer;
+            padding: 0;
+            line-height: 1.6;
             transition: color 0.3s;
         }
-        #openpgp:hover {
+        #openpgp:hover, #openpgp:focus-visible {
             color: var(--accent-green);
+        }
+        .fpr-group {
+            white-space: nowrap;
+        }
+        .openpgp-hint {
+            margin: 8px 0 0;
+            font-size: 0.85em;
+            color: #888;
+        }
+        .openpgp-hint span + span::before {
+            content: '·';
+            margin: 0 8px;
+        }
+        .openpgp-hint i {
+            margin-right: 6px;
+            color: var(--accent-green);
+        }
+        #openpgp-status {
+            min-height: 1.4em;
+            margin: 4px 0 0;
+            font-size: 0.85em;
+            color: var(--accent-green);
+        }
+        #openpgp-status.error {
+            color: #ff6b6b;
         }
         .openpgp-section {
             background: var(--card-bg);
@@ -248,41 +326,6 @@
             margin: 10px 0;
             border-radius: 5px;
             position: relative;
-        }
-        .openpgp-info {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            background: var(--card-bg);
-            border: 1px solid var(--accent-green);
-            border-radius: 5px;
-            padding: 10px;
-            font-size: 0.9em;
-            display: none;
-            z-index: 10;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
-        }
-        .openpgp-info::before {
-            content: '';
-            position: absolute;
-            top: -5px;
-            left: 20px;
-            width: 0;
-            height: 0;
-            border-left: 5px solid transparent;
-            border-right: 5px solid transparent;
-            border-bottom: 5px solid var(--accent-green);
-        }
-        #openpgp:hover + .openpgp-info {
-            display: block;
-        }
-        .openpgp-info p {
-            margin: 5px 0;
-            color: #ccc;
-        }
-        .openpgp-info i {
-            margin-right: 8px;
-            color: var(--accent-green);
         }
         a {
             color: var(--accent-blue);
@@ -399,6 +442,11 @@
                 background-size: 20px 20px;
             }
         }
+        @media (prefers-reduced-motion: reduce) {
+            header::before { animation: none; }
+            .sns-card, .project-card { transition: none; }
+            .sns-card:hover, .project-card:hover { transform: none; }
+        }
     </style>
   </head>
   <body>
@@ -426,11 +474,10 @@
                 <p>特定非営利活動法人NxTEND 正会員 (東海事業部)</p>
                 <p class="fira-code-mono">Email: <a id="email-link" href=""></a></p>
                 <div class="openpgp-section">
-                    <p class="fira-code-mono" id="openpgp">OpenPGP Fingerprint: 5039 8D9E 398C 203E 5E49 7EE2 D0C9 1640 0F33 2A0E</p>
-                    <div class="openpgp-info">
-                        <p><i class="fas fa-key"></i> Available via WKD</p>
-                        <p><i class="fas fa-server"></i> Available on keys.openpgp.org</p>
-                    </div>
+                    <p class="fira-code-mono" style="margin: 0;">OpenPGP Fingerprint:</p>
+                    <button type="button" id="openpgp" title="クリックでコピー" aria-describedby="openpgp-status"><span class="fpr-group">5039 8D9E 398C 203E 5E49</span> <span class="fpr-group">7EE2 D0C9 1640 0F33 2A0E</span></button>
+                    <p class="openpgp-hint"><span><i class="fas fa-key"></i>WKD</span><span><i class="fas fa-server"></i>keys.openpgp.org</span></p>
+                    <p id="openpgp-status" role="status" aria-live="polite"></p>
                 </div>
                 <p>情報処理安全確保支援士<br>(登録番号 <a href="https://riss.ipa.go.jp/r?r=030898" target="_blank">第030898号</a>)</p>
                 <p>一般社団法人情報処理安全確保支援士会 会員</p>
@@ -440,9 +487,13 @@
         <section class="lucky-section">
             <button id="lucky-btn">I'm Feeling Lucky</button>
         </section>
-        <h2 class="sns-title">SOCIAL</h2>
-        <section class="sns-links" id="sns-links">
-            <!-- SNS cards will be generated here -->
+        <section id="social">
+            <div class="container">
+                <h2 class="sns-title">SOCIAL</h2>
+                <div class="sns-links" id="sns-links">
+                    <!-- SNS cards will be generated here -->
+                </div>
+            </div>
         </section>
         <section id="projects" class="projects">
             <div class="container">
@@ -470,29 +521,29 @@
                 name: 'GitHub',
                 url: 'https://github.com/hayatek-jp',
                 icon: 'fab fa-github',
-                color: '#333',
-                description: '',
+                color: '#f0f0f0',
+                description: '@hayatek-jp',
             },
             {
                 name: 'Twitter',
                 url: 'https://twitter.com/hayatek_jp',
                 icon: 'fab fa-twitter',
                 color: '#1da1f2',
-                description: '',
+                description: '@hayatek_jp',
             },
             {
                 name: 'Wakatime',
                 url: 'https://wakatime.com/@hayatek_jp',
-                icon: 'fab fa-wakatime',
+                icon: 'fas fa-clock',
                 color: '#f4f5f7',
-                description: '',
+                description: '@hayatek_jp',
             },
             {
                 name: 'Discord',
                 url: 'https://discord.com/users/1375405114503987241',
                 icon: 'fab fa-discord',
                 color: '#5865f2',
-                description: '',
+                description: '@hayatek.jp',
             }
         ];
 
@@ -537,27 +588,34 @@
             card.href = sns.url;
             card.className = 'sns-card';
             card.target = '_blank';
+            card.rel = 'noopener';
             card.innerHTML = `
-                <i class="${sns.icon}" style="color: ${sns.color};"></i>
-                <h3 style="color: ${sns.color};">${sns.name}</h3>
-                <p>${sns.description}</p>
+                <i class="icon ${sns.icon}" style="color: ${sns.color};" aria-hidden="true"></i>
+                <div>
+                    <h3 style="color: ${sns.color};">${sns.name}</h3>
+                    ${sns.description ? `<p>${sns.description}</p>` : ''}
+                </div>
             `;
             snsLinksContainer.appendChild(card);
         });
 
         const projectGrid = document.getElementById('project-grid');
         projects.forEach(project => {
-            const card = document.createElement('a');
-            card.href = project.url;
+            const card = document.createElement('article');
             card.className = 'project-card';
-            card.target = '_blank';
             const techList = project.technologies ? project.technologies.map(tech => `<li>${tech}</li>`).join('') : '';
+            const siteUrl = project.url && project.url !== project.repoUrl ? project.url : null;
+            const titleUrl = project.url || project.repoUrl;
+            const links = [
+                siteUrl ? `<a href="${siteUrl}" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> サイト</a>` : '',
+                project.repoUrl ? `<a href="${project.repoUrl}" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> リポジトリ</a>` : '',
+            ].join('');
             card.innerHTML = `
-                <h3>${project.title}</h3>
+                <h3>${titleUrl ? `<a href="${titleUrl}" target="_blank" rel="noopener">${project.title}</a>` : project.title}</h3>
                 <p>${project.description}</p>
-                ${techList ? `<p><strong>使用技術:</strong></p><ul>${techList}</ul>` : ''}
-                ${project.team ? `<p><strong>開発体制:</strong> ${project.team}</p>` : ''}
-                ${project.repoUrl ? `<p><strong>リポジトリ:</strong> <a href="${project.repoUrl}" target="_blank">${project.repoUrl}</a></p>` : ''}
+                ${techList ? `<p class="project-meta"><strong>使用技術:</strong></p><ul aria-label="使用技術">${techList}</ul>` : ''}
+                ${project.team ? `<p class="project-meta"><strong>開発体制:</strong> ${project.team}</p>` : ''}
+                ${links ? `<div class="project-links">${links}</div>` : ''}
             `;
             projectGrid.appendChild(card);
         });
@@ -583,10 +641,24 @@
         emailLink.textContent = emailDecoded;
 
         // Copy OpenPGP to clipboard on click
+        const openpgpStatus = document.getElementById('openpgp-status');
+        let openpgpStatusTimer;
+        function showOpenpgpStatus(message, isError) {
+            openpgpStatus.textContent = message;
+            openpgpStatus.classList.toggle('error', isError);
+            clearTimeout(openpgpStatusTimer);
+            openpgpStatusTimer = setTimeout(() => { openpgpStatus.textContent = ''; }, 3000);
+        }
         document.getElementById('openpgp').addEventListener('click', () => {
-            navigator.clipboard.writeText('5039 8D9E 398C 203E 5E49 7EE2 D0C9 1640 0F33 2A0E').then(() => {
-                alert('OpenPGP Fingerprint copied to clipboard!');
-            });
+            const fingerprint = '5039 8D9E 398C 203E 5E49 7EE2 D0C9 1640 0F33 2A0E';
+            if (!navigator.clipboard) {
+                showOpenpgpStatus('コピーできませんでした。手動で選択してください。', true);
+                return;
+            }
+            navigator.clipboard.writeText(fingerprint).then(
+                () => showOpenpgpStatus('フィンガープリントをコピーしました', false),
+                () => showOpenpgpStatus('コピーできませんでした。手動で選択してください。', true)
+            );
         });
 
         // Scroll indicator & To Top Button
@@ -640,8 +712,12 @@
             }, 100);
         }
 
-        // Start loading immediately
-        startLoading();
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReducedMotion) {
+            loadingScreen.style.display = 'none';
+        } else {
+            startLoading();
+        }
 
         // Grid Animation with Random Beams
         const canvas = document.getElementById('grid-canvas');
@@ -781,6 +857,8 @@
                 ctx.lineTo(x, canvas.height);
             }
             ctx.stroke();
+
+            if (prefersReducedMotion) return; // Static grid only
 
             // Draw beams
             beams.forEach(beam => {
