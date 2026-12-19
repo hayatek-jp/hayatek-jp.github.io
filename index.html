@@ -579,6 +579,19 @@
                 technologies: ['Rust', 'Axum'],
                 url: 'https://github.com/hayatek-jp/oxlfs',
                 repoUrl: 'https://github.com/hayatek-jp/oxlfs',
+                crateUrl: 'https://crates.io/crates/oxlfs',
+            },
+            {
+                title: 'CluVela',
+                description: '中京大学プログラミングサークルTerminalの会員管理システム',
+                technologies: ['Java', 'Spring Boot', 'Vaadin', 'Hibernate', 'PostgreSQL', 'LDAP'],
+                team: '1人',
+            },
+            {
+                title: 'AzanaRay',
+                description: 'Cloudflare Workersで動作するアクセス解析付きURL短縮サービス',
+                technologies: ['Astro', 'Hono', 'Cloudflare Workers'],
+                repoUrl: 'https://github.com/hayatek-jp/azana-ray',
             },
         ];
 
@@ -609,6 +622,7 @@
             const links = [
                 siteUrl ? `<a href="${siteUrl}" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> サイト</a>` : '',
                 project.repoUrl ? `<a href="${project.repoUrl}" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> リポジトリ</a>` : '',
+                project.crateUrl ? `<a href="${project.crateUrl}" target="_blank" rel="noopener"><i class="fab fa-rust" aria-hidden="true"></i> crates.io</a>` : '',
             ].join('');
             card.innerHTML = `
                 <h3>${titleUrl ? `<a href="${titleUrl}" target="_blank" rel="noopener">${project.title}</a>` : project.title}</h3>
@@ -628,6 +642,7 @@
             projects.forEach(p => {
                 if (p.url) targets.push({ url: p.url, label: p.title + ' (site)' });
                 if (p.repoUrl) targets.push({ url: p.repoUrl, label: p.title + ' (repo)' });
+                if (p.crateUrl) targets.push({ url: p.crateUrl, label: p.title + ' (crate)' });
             });
             if (targets.length === 0) return;
             const pick = targets[Math.floor(Math.random() * targets.length)];
